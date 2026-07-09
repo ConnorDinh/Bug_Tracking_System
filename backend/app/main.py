@@ -1,7 +1,16 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI(title="Bug Tracking System API")
+from app.database.database import engine, Base
+from app import models
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title="Bug Tracking System API",
+    description="Backend API for reporting, assigning, tracking, and analyzing software bugs.",
+    version="1.0.0"
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -11,10 +20,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 @app.get("/")
 def root():
     return {"message": "Bug Tracking System API is running"}
 
+
 @app.get("/health")
 def health_check():
-    return {"status": "ok"}
+    return {"status": "healthy"}
