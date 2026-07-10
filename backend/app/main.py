@@ -3,8 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database.database import engine, Base
 from app import models
-from app.routers import project
-from app.routers import module
+from app.routers import project, module, user, bug, comment
 
 Base.metadata.create_all(bind=engine)
 
@@ -24,6 +23,9 @@ app.add_middleware(
 
 app.include_router(project.router)
 app.include_router(module.router)
+app.include_router(user.router)
+app.include_router(bug.router)
+app.include_router(comment.router)
 
 @app.get("/")
 def root():
