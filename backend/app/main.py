@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database.database import engine, Base
 from app import models
+from app.routers import project
+from app.routers import module
 
 Base.metadata.create_all(bind=engine)
 
@@ -20,6 +22,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(project.router)
+app.include_router(module.router)
 
 @app.get("/")
 def root():
