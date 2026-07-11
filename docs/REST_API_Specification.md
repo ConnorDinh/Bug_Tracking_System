@@ -6,6 +6,7 @@ POST /auth/login
 GET /auth/me
 
 User APIs:
+POST /users
 GET /users
 GET /users/{user_id}
 PUT /users/{user_id}
@@ -32,6 +33,10 @@ GET /bugs/{bug_id}
 PUT /bugs/{bug_id}
 DELETE /bugs/{bug_id}
 
+Activity Log APIs:
+GET /bugs/{bug_id}/activity-logs
+GET /activity-logs
+
 Comment APIs:
 POST /bugs/{bug_id}/comments
 GET /bugs/{bug_id}/comments
@@ -41,6 +46,12 @@ GET /dashboard/summary
 GET /dashboard/bug-zero
 GET /dashboard/psp/{user_id}
 GET /dashboard/module-risk
+
+Bug Prediction APIs:
+POST /prediction/train
+GET /prediction/status
+GET /prediction/modules
+GET /prediction/modules/{module_id}
 
 Example: Create Bug
 POST /bugs

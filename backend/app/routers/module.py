@@ -2,13 +2,15 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database.database import get_db
+from app.dependencies import get_current_user
 from app.models.module import Module
 from app.models.project import Project
 from app.schemas.module import ModuleCreate, ModuleUpdate, ModuleResponse
 
 router = APIRouter(
     prefix="/modules",
-    tags=["Modules"]
+    tags=["Modules"],
+    dependencies=[Depends(get_current_user)],
 )
 
 

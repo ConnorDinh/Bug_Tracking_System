@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.database.database import get_db
+from app.dependencies import get_current_user
 from app.schemas.comment import CommentCreate, CommentUpdate, CommentResponse
 from app.models.bug import Bug
 from app.models.user import User
@@ -8,7 +9,11 @@ from datetime import datetime
 from typing import List
 from app.models.comment import Comment
 
-router = APIRouter(prefix="/comments", tags=["Comments"])
+router = APIRouter(
+    prefix="/comments",
+    tags=["Comments"],
+    dependencies=[Depends(get_current_user)],
+)
 
 @router.post("/", response_model=CommentResponse, status_code=status.HTTP_201_CREATED)
 def create_comment(comment: CommentCreate, db: Session = Depends(get_db)):
