@@ -1,8 +1,13 @@
+"""Bug ORM model — core defect record with status, severity, assignment, and timestamps."""
+
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text
 from app.database.database import Base
 from sqlalchemy.sql import func
 
+
 class Bug(Base):
+    """Bug report stored in the `bugs` table."""
+
     __tablename__ = "bugs"
 
     id = Column(Integer, primary_key=True, index=True)

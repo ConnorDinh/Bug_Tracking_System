@@ -1,9 +1,13 @@
+"""User account ORM model (auth identity, role, hashed password)."""
+
 from sqlalchemy import Column, Integer, String, DateTime
 from sqlalchemy.sql import func
 from app.database.database import Base
 
 
 class User(Base):
+    """Application user stored in the `users` table."""
+
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)

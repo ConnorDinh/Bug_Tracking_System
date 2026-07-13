@@ -1,3 +1,9 @@
+"""Bug CRUD routes (JWT required).
+
+Validates project/module/user FKs, writes activity-log entries on create/update,
+sets `resolved_at` from status, and deletes related activity logs on delete.
+"""
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.database.database import get_db

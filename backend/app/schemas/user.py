@@ -1,3 +1,5 @@
+"""Pydantic schemas for user create/update/response payloads."""
+
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
 from datetime import datetime

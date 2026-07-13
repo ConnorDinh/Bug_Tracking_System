@@ -1,3 +1,5 @@
+"""Pydantic schemas for ML training status and module risk predictions."""
+
 from pydantic import BaseModel
 from typing import Optional
 

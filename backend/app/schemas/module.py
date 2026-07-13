@@ -1,3 +1,5 @@
+"""Pydantic schemas for module create/update/response payloads."""
+
 from pydantic import BaseModel
 from typing import Optional
 

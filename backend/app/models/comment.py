@@ -1,9 +1,13 @@
+"""Comment ORM model — discussion messages attached to a bug."""
+
 from sqlalchemy import Column, Integer, Text, ForeignKey, DateTime
 from sqlalchemy.sql import func
 from app.database.database import Base
 
 
 class Comment(Base):
+    """Bug comment stored in the `comments` table."""
+
     __tablename__ = "comments"
 
     id = Column(Integer, primary_key=True, index=True)

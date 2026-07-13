@@ -1,3 +1,5 @@
+"""Dashboard analytics routes: summary, bug-zero, PSP metrics, heuristic module risk."""
+
 from datetime import timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -48,6 +50,7 @@ def _reopened_bug_ids(db: Session) -> set[int]:
 
 
 def _module_risk_level(total: int, critical: int, reopened: int) -> str:
+    """Map counts to High/Medium/Low using a weighted heuristic score."""
     score = (critical * 3) + (reopened * 2) + (total * 0.5)
     if critical >= 3 or score >= 12:
         return "High"
@@ -58,6 +61,7 @@ def _module_risk_level(total: int, critical: int, reopened: int) -> str:
 
 @router.get("/summary", response_model=DashboardSummary)
 def get_dashboard_summary(db: Session = Depends(get_db)):
+    """Overall bug counts and average resolution time in days."""
     total_bugs = db.query(func.count(Bug.id)).scalar() or 0
     open_bugs = (db.query(func.count(Bug.id)).filter(Bug.status.in_(OPEN_STATUSES)).scalar() or 0)
     closed_bugs = (db.query(func.count(Bug.id)).filter(Bug.status == Status.CLOSED.value).scalar() or 0)
@@ -76,6 +80,7 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
 
 @router.get("/bug-zero", response_model=BugZeroStatus)
 def get_bug_zero_status(db: Session = Depends(get_db)):
+    """Bug Zero is achieved only when there are zero open bugs."""
     open_bugs = (db.query(func.count(Bug.id)).filter(Bug.status.in_(OPEN_STATUSES)).scalar() or 0)
     critical_open_bugs = (db.query(func.count(Bug.id)).filter(Bug.status.in_(OPEN_STATUSES),Bug.severity == Severity.CRITICAL.value,).scalar() or 0)
     achieved = open_bugs == 0
@@ -90,6 +95,7 @@ def get_bug_zero_status(db: Session = Depends(get_db)):
 
 @router.get("/psp/{user_id}", response_model=PspMetrics)
 def get_psp_metrics(user_id: int, db: Session = Depends(get_db)):
+    """Personal Software Process metrics for one developer (by assigned bugs)."""
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
@@ -128,6 +134,7 @@ def get_psp_metrics(user_id: int, db: Session = Depends(get_db)):
 
 @router.get("/module-risk", response_model=list[ModuleRisk])
 def get_module_risk(db: Session = Depends(get_db)):
+    """Rule-based High/Medium/Low risk ranking for each module."""
     modules = db.query(Module).all()
     reopened_ids = _reopened_bug_ids(db)
     results: list[ModuleRisk] = []

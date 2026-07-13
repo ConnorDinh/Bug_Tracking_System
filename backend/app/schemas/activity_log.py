@@ -1,3 +1,5 @@
+"""Pydantic schemas for activity-log API responses."""
+
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime

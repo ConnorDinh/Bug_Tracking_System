@@ -1,3 +1,5 @@
+"""Pydantic schemas for dashboard summary, bug-zero, PSP, and module-risk responses."""
+
 from pydantic import BaseModel
 from typing import Optional
 

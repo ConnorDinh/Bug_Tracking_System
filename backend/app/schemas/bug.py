@@ -1,3 +1,5 @@
+"""Pydantic schemas and enums for bug create/update/response payloads."""
+
 from pydantic import BaseModel, Field
 from typing import Optional
 from datetime import datetime

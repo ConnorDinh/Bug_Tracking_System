@@ -1,3 +1,9 @@
+"""Module bug-risk prediction: feature extraction, RandomForest train/predict, model I/O.
+
+Labels use the same heuristic as the dashboard. Synthetic samples pad sparse real data.
+Persists to `app/ml/module_risk_model.joblib`.
+"""
+
 from pathlib import Path
 
 import joblib
@@ -36,6 +42,7 @@ _classes: list[str] = []
 
 
 def heuristic_risk(total: int, critical: int, reopened: int) -> str:
+    """Same High/Medium/Low rules used by the dashboard module-risk endpoint."""
     score = (critical * 3) + (reopened * 2) + (total * 0.5)
     if critical >= 3 or score >= 12:
         return "High"
@@ -150,6 +157,7 @@ def is_model_trained() -> bool:
 
 
 def train_model(db: Session) -> dict:
+    """Fit RandomForest on real module features + synthetic samples; save joblib."""
     global _model, _classes
 
     modules = db.query(Module).all()

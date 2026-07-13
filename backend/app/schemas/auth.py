@@ -1,3 +1,5 @@
+"""Pydantic schemas for login and JWT token responses."""
+
 from pydantic import BaseModel, EmailStr, Field
 
 

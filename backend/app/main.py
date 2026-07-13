@@ -1,3 +1,5 @@
+"""Application entry point: creates tables, configures CORS, and mounts all API routers."""
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -33,9 +35,11 @@ app.include_router(prediction.router)
 
 @app.get("/")
 def root():
+    """Liveness message for quick sanity checks."""
     return {"message": "Bug Tracking System API is running"}
 
 
 @app.get("/health")
 def health_check():
+    """Health probe used by monitors and local checks."""
     return {"status": "healthy"}

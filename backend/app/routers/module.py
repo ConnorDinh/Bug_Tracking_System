@@ -1,3 +1,5 @@
+"""Module CRUD routes (JWT required). Create/update validate that the project exists."""
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 

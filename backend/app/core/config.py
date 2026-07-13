@@ -1,3 +1,5 @@
+"""Application settings loaded from environment / `.env` (JWT secret, algorithm, expiry)."""
+
 import os
 from dotenv import load_dotenv
 

@@ -1,3 +1,5 @@
+"""Comment routes (JWT required): create, list all, and get by id."""
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.database.database import get_db
@@ -9,11 +11,7 @@ from datetime import datetime
 from typing import List
 from app.models.comment import Comment
 
-router = APIRouter(
-    prefix="/comments",
-    tags=["Comments"],
-    dependencies=[Depends(get_current_user)],
-)
+router = APIRouter(prefix="/comments", tags=["Comments"], dependencies=[Depends(get_current_user)],)
 
 @router.post("/", response_model=CommentResponse, status_code=status.HTTP_201_CREATED)
 def create_comment(comment: CommentCreate, db: Session = Depends(get_db)):
