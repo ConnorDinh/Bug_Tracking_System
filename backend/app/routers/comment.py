@@ -14,16 +14,16 @@ from app.models.comment import Comment
 router = APIRouter(prefix="/comments", tags=["Comments"], dependencies=[Depends(get_current_user)],)
 
 @router.post("/", response_model=CommentResponse, status_code=status.HTTP_201_CREATED)
-def create_comment(comment: CommentCreate, db: Session = Depends(get_db)):
+def create_comment(
+    comment: CommentCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     bug = db.query(Bug).filter(Bug.id == comment.bug_id).first()
     if not bug:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bug not found")
-    
-    user = db.query(User).filter(User.id == comment.user_id).first()
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
-    new_comment = Comment(comment_text=comment.comment_text, bug_id=comment.bug_id, user_id=comment.user_id)
+    new_comment = Comment(comment_text=comment.comment_text, bug_id=comment.bug_id, user_id=current_user.id)
     db.add(new_comment)
     db.commit()
     db.refresh(new_comment)

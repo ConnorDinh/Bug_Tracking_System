@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.database.database import get_db
 from app.dependencies import get_current_user
+from app.core.authorization import require_role
+from app.core.roles import Role
 from app.models.module import Module
 from app.models.project import Project
 from app.schemas.module import ModuleCreate, ModuleUpdate, ModuleResponse
@@ -16,7 +18,7 @@ router = APIRouter(
 )
 
 
-@router.post("/", response_model=ModuleResponse)
+@router.post("/", response_model=ModuleResponse, dependencies=[Depends(require_role(Role.ADMIN))])
 def create_module(module: ModuleCreate, db: Session = Depends(get_db)):
     project = db.query(Project).filter(Project.id == module.project_id).first()
 
@@ -50,7 +52,11 @@ def get_module(module_id: int, db: Session = Depends(get_db)):
     return module
 
 
-@router.put("/{module_id}", response_model=ModuleResponse)
+@router.put(
+    "/{module_id}",
+    response_model=ModuleResponse,
+    dependencies=[Depends(require_role(Role.ADMIN))],
+)
 def update_module(
     module_id: int,
     updated_module: ModuleUpdate,
@@ -78,7 +84,7 @@ def update_module(
     return module
 
 
-@router.delete("/{module_id}")
+@router.delete("/{module_id}", dependencies=[Depends(require_role(Role.ADMIN))])
 def delete_module(module_id: int, db: Session = Depends(get_db)):
     module = db.query(Module).filter(Module.id == module_id).first()
 

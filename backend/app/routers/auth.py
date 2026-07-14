@@ -12,6 +12,7 @@ from app.schemas.user import UserCreate, UserResponse
 from app.schemas.auth import LoginRequest, TokenResponse
 from app.core.security import hash_password, verify_password, create_access_token
 from app.core.config import ACCESS_TOKEN_EXPIRE_MINUTES
+from app.core.roles import Role
 from app.dependencies import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -40,7 +41,8 @@ def _issue_token(user: User) -> TokenResponse:
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register(user: UserCreate, db: Session = Depends(get_db)):
-    """Create a new user and return an access token."""
+    """Create a new user and return an access token. Public registration always
+    creates a reporter; only an admin can change a user's role afterward."""
     existing_user = db.query(User).filter(User.email == user.email).first()
     if existing_user:
         raise HTTPException(
@@ -52,7 +54,7 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
         email=user.email,
         password_hash=hash_password(user.password),
         name=user.name,
-        role=user.role,
+        role=Role.REPORTER.value,
     )
     db.add(new_user)
     db.commit()

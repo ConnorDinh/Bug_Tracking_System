@@ -5,13 +5,20 @@ from sqlalchemy.orm import Session
 
 from app.database.database import get_db
 from app.dependencies import get_current_user
+from app.core.authorization import require_role
+from app.core.roles import Role
 from app.models.user import User
 from app.schemas.user import UserCreate, UserUpdate, UserResponse
 from app.core.security import hash_password
 
 router = APIRouter(prefix="/users", tags=["Users"], dependencies=[Depends(get_current_user)],)
 
-@router.post("/", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(Role.ADMIN))],
+)
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
     existing_user = db.query(User).filter(User.email == user.email).first()
 
@@ -22,7 +29,7 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
         email=user.email,
         password_hash=hash_password(user.password),
         name=user.name,
-        role=user.role
+        role=user.role.value
     )
 
     db.add(new_user)
@@ -44,7 +51,11 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
 
     return user
 
-@router.put("/{user_id}", response_model=UserResponse)
+@router.put(
+    "/{user_id}",
+    response_model=UserResponse,
+    dependencies=[Depends(require_role(Role.ADMIN))],
+)
 def update_user(user_id: int, updated_user: UserUpdate, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.id == user_id).first()
 
@@ -67,14 +78,14 @@ def update_user(user_id: int, updated_user: UserUpdate, db: Session = Depends(ge
         user.name = updated_user.name
 
     if updated_user.role is not None:
-        user.role = updated_user.role
+        user.role = updated_user.role.value
 
     db.commit()
     db.refresh(user)
 
     return user
 
-@router.delete("/{user_id}")
+@router.delete("/{user_id}", dependencies=[Depends(require_role(Role.ADMIN))])
 def delete_user(user_id: int, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.id == user_id).first()
 

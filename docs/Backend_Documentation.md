@@ -27,7 +27,13 @@ copy .env.example .env   # set SECRET_KEY
 uvicorn app.main:app --reload
 ```
 
-Database file: `backend/bug_tracking.db` (created automatically).
+Database file: `backend/bug_tracking.db` (created automatically). SQLite foreign-key enforcement is enabled on every connection (`app/database/database.py`).
+
+Run the test suite from `backend/`:
+
+```bash
+pytest app/tests -q
+```
 
 ---
 
@@ -101,21 +107,22 @@ Pydantic models for validation and OpenAPI.
 
 | File | Prefix / paths | Auth | Role |
 |------|----------------|------|------|
-| `auth.py` | `/auth` | register/login public; `/me` protected | Register, login (JSON + Swagger form `/token`), current user |
-| `user.py` | `/users` | Yes | User CRUD |
-| `project.py` | `/projects` | Yes | Project CRUD |
-| `module.py` | `/modules` | Yes | Module CRUD (validates project exists) |
-| `bug.py` | `/bugs` | Yes | Bug CRUD; validates project/module/user; logs activity on create/update; clears logs on delete |
-| `comment.py` | `/comments` | Yes | Create + list + get comment |
-| `activity_log.py` | `/activity-logs`, `/bugs/{id}/activity-logs` | Yes | Read audit trail |
-| `dashboard.py` | `/dashboard` | Yes | Summary, bug-zero, PSP metrics, heuristic module-risk |
-| `prediction.py` | `/prediction` | Yes | Train ML model, status, predict module risk |
+| `auth.py` | `/auth` | register/login public; `/me` protected | Register (always creates a reporter), login (JSON + Swagger form `/token`), current user |
+| `user.py` | `/users` | Yes | Read — any authenticated user. Create/update/delete — admin only |
+| `project.py` | `/projects` | Yes | Read — any authenticated user. Create/update/delete — admin only |
+| `module.py` | `/modules` | Yes | Read — any authenticated user. Create/update/delete — admin only (validates project exists) |
+| `bug.py` | `/bugs` | Yes | Create/read — any authenticated user. Descriptive-field edit — creator while Open, or manager/admin any time. Status/assignment/priority — see [Bug workflow & authorization](#bug-workflow--authorization) below. Delete — admin only |
+| `comment.py` | `/comments` | Yes | Create + list + get comment; author always taken from the token, never the request body |
+| `activity_log.py` | `/activity-logs`, `/bugs/{id}/activity-logs` | Yes | Read audit trail — any authenticated user |
+| `dashboard.py` | `/dashboard` | Yes | Summary, bug-zero, PSP metrics, heuristic module-risk — any authenticated user |
+| `prediction.py` | `/prediction` | Yes | Train ML model, status, predict module risk — any authenticated user |
 
 ### Services (`app/services/`)
 
 | File | Purpose |
 |------|---------|
 | `activity_log.py` | `log_activity(...)` inserts an audit row; `value_to_str` normalizes enums/values for storage. |
+| `bug_workflow.py` | Encodes the legal status-transition graph and the actor authorized for each edge; `transition_bug`, `assign_bug`, `change_priority` validate the actor and legality before writing, and stage exactly one activity-log row per changed field. |
 | `prediction.py` | Feature extraction, heuristic labels, synthetic samples, RandomForest train/predict, model load/save via joblib. |
 
 ---
@@ -129,7 +136,37 @@ Pydantic models for validation and OpenAPI.
 - `GET /auth/me` → current user  
 
 ### Resources
-- Users, Projects, Modules, Bugs, Comments: standard REST list/create/get/update/delete (comments have create/list/get).
+- Users, Projects, Modules: standard REST list/create/get/update/delete. Create/update/delete require admin; list/get require only authentication.
+- Bugs: `POST /bugs`, `GET /bugs`, `GET /bugs/{id}` — any authenticated user. `PUT /bugs/{id}` — descriptive fields only (title/description/severity/project_id/module_id); creator while Open, or manager/admin any time. `DELETE /bugs/{id}` — admin only. Status, assignment, and priority are **not** editable through `PUT`; see below.
+- Comments: create/list/get; `user_id` is always the authenticated user, never accepted from the client.
+
+### Bug workflow & authorization
+
+Status, assignment, and priority changes go through three dedicated endpoints instead of the generic `PUT`, so every change can be validated against the legal transition graph and the correct actor before anything is written:
+
+| Endpoint | Purpose | Who |
+|---|---|---|
+| `POST /bugs/{id}/transitions` `{"to_status": "..."}` | Move the bug's status along a legal edge | Depends on the edge (see table below) |
+| `PATCH /bugs/{id}/assignment` `{"assigned_to": <user_id>}` | Assign/reassign to a developer | Manager or admin |
+| `PATCH /bugs/{id}/priority` `{"priority": "..."}` | Change priority | Manager or admin, any status |
+
+Legal status transitions:
+
+| From | To | Authorized actor |
+|---|---|---|
+| open | assigned | manager or admin (via `/assignment`) |
+| assigned | in_progress | the assigned developer only |
+| in_progress | resolved | the assigned developer only |
+| resolved | testing | original reporter, manager, or admin |
+| testing | closed | original reporter, manager, or admin |
+| testing | reopened | original reporter, manager, or admin |
+| reopened | assigned | manager or admin (via `/assignment`, reassign) |
+
+Any other transition returns `409 Conflict`. An authenticated user attempting a transition that exists in the table but isn't theirs to make (e.g. a different developer, or a non-manager trying to assign) gets `403 Forbidden`. Assignment additionally validates the target user has the `developer` role (`422` if not), and only fires from `open` or `reopened` status. Every successful transition/assignment/priority change writes exactly one `ActivityLog` row per changed field in the same flush as the change — a rejected request writes nothing.
+
+### Roles and registration
+
+Four roles: `reporter`, `developer`, `manager`, `admin` (`app/core/roles.py`). `POST /auth/register` always creates a `reporter` regardless of any `role` sent in the body — only an admin can change a user's role afterward, via `PUT /users/{id}`. Route-level role checks are enforced with the `require_role(...)` FastAPI dependency (`app/core/authorization.py`); hiding a UI control is never a substitute for this.
 
 ### Activity
 - `GET /bugs/{bug_id}/activity-logs`  

@@ -5,13 +5,15 @@ from sqlalchemy.orm import Session
 
 from app.database.database import get_db
 from app.dependencies import get_current_user
+from app.core.authorization import require_role
+from app.core.roles import Role
 from app.models.project import Project
 from app.schemas.project import ProjectCreate, ProjectUpdate, ProjectResponse
 
 router = APIRouter(prefix="/projects", tags=["Projects"], dependencies=[Depends(get_current_user)],)
 
 
-@router.post("/", response_model=ProjectResponse)
+@router.post("/", response_model=ProjectResponse, dependencies=[Depends(require_role(Role.ADMIN))])
 def create_project(project: ProjectCreate, db: Session = Depends(get_db)):
     new_project = Project(
         name=project.name,
@@ -40,7 +42,11 @@ def get_project(project_id: int, db: Session = Depends(get_db)):
     return project
 
 
-@router.put("/{project_id}", response_model=ProjectResponse)
+@router.put(
+    "/{project_id}",
+    response_model=ProjectResponse,
+    dependencies=[Depends(require_role(Role.ADMIN))],
+)
 def update_project(project_id: int, updated_project: ProjectUpdate, db: Session = Depends(get_db)):
     project = db.query(Project).filter(Project.id == project_id).first()
 
@@ -59,7 +65,7 @@ def update_project(project_id: int, updated_project: ProjectUpdate, db: Session 
     return project
 
 
-@router.delete("/{project_id}")
+@router.delete("/{project_id}", dependencies=[Depends(require_role(Role.ADMIN))])
 def delete_project(project_id: int, db: Session = Depends(get_db)):
     project = db.query(Project).filter(Project.id == project_id).first()
 
