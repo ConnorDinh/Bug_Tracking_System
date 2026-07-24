@@ -1,22 +1,16 @@
 import api from '../api/api';
 
 export async function login(email, password) {
-    const formData = new URLSearchParams();
-
-    formData.append('username', email);
-    formData.append('password', password);
-
-    const response = await api.post('/auth/login', formData, {
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-        },
-    });
-
+    const response = await api.post('/auth/login', { email, password });
     return response.data;
 }
 
-export async function register(email, password) {
-    const response = await api.post('/auth/register', userData);
+export async function register({ name, email, password }) {
+    const response = await api.post('/auth/register', {
+        name,
+        email,
+        password,
+    });
     return response.data;
 }
 

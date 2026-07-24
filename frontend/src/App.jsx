@@ -24,9 +24,9 @@ function App() {
                 <Route path="/" element={<AppLayout />}>
                     <Route path="dashboard" element={<DashboardPage />} />
                     <Route path="bugs" element={<BugsPage />} />
-                    <Route path="bugs/:id" element={<BugDetailsPage />} />
                     <Route path="bugs/new" element={<CreateBugPage />} />
                     <Route path="bugs/:id/edit" element={<EditBugPage />} />
+                    <Route path="bugs/:id" element={<BugDetailsPage />} />
                     <Route path="modules" element={<ModulesPage />} />
                     <Route path="users" element={<UsersPage />} />
                 </Route>

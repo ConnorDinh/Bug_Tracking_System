@@ -1,6 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { getBugs } from '../api/bugService';
+import EmptyState from '../components/EmptyState';
+import ErrorMessage from '../components/ErrorMessage';
+import LoadingSpinner from '../components/LoadingSpinner';
+import SeverityBadge from '../components/SeverityBadge';
+import StatusBadge from '../components/StatusBadge';
+import { getBugs } from '../services/bugService';
+import { getApiErrorMessage } from '../utils/errorMessage';
 
 function BugsPage() {
     const [bugs, setBugs] = useState([]);
@@ -14,7 +20,7 @@ function BugsPage() {
                 setBugs(bugsData);
             } catch (requestError) {
                 setError(
-                    requestError.response?.data?.detail || 'Failed to load bugs.'
+                    getApiErrorMessage(requestError, 'Failed to load bugs.')
                 );
             } finally {
                 setLoading(false);
@@ -25,11 +31,11 @@ function BugsPage() {
     }, []);
 
     if (loading) {
-        return <p> Loading bugs...</p>;
+        return <LoadingSpinner message="Loading bugs..." />;
     }
 
     if (error) {
-        return <p className="error-message">{error}</p>;
+        return <ErrorMessage message={error} />;
     }
 
     return (
@@ -41,8 +47,16 @@ function BugsPage() {
                 </div>
                 <Link to="/bugs/new">Report a new bug</Link>
             </div>
-            {bugs.length === 0 ?(
-                <p>No bugs found. Report a new bug to get started.</p>
+
+            {bugs.length === 0 ? (
+                <EmptyState
+                    message="No bugs found. Report a new bug to get started."
+                    action={
+                        <Link className="primary-button" to="/bugs/new">
+                            Report a bug
+                        </Link>
+                    }
+                />
             ) : (
                 <table>
                     <thead>
@@ -55,17 +69,21 @@ function BugsPage() {
                             <th>Module</th>
                         </tr>
                     </thead>
-
                     <tbody>
                         {bugs.map((bug) => (
                             <tr key={bug.id}>
                                 <td>{bug.id}</td>
                                 <td>
-                                    <Link to={`/bugs/${bug.id}`}>{bug.title}</Link>
-
+                                    <Link to={`/bugs/${bug.id}`}>
+                                        {bug.title}
+                                    </Link>
                                 </td>
-                                <td>{bug.status}</td>
-                                <td>{bug.severity}</td>
+                                <td>
+                                    <StatusBadge status={bug.status} />
+                                </td>
+                                <td>
+                                    <SeverityBadge severity={bug.severity} />
+                                </td>
                                 <td>{bug.priority}</td>
                                 <td>{bug.module?.name || bug.module_id}</td>
                             </tr>

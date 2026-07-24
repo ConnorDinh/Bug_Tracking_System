@@ -13,12 +13,7 @@ from app.core.security import hash_password
 
 router = APIRouter(prefix="/users", tags=["Users"], dependencies=[Depends(get_current_user)],)
 
-@router.post(
-    "/",
-    response_model=UserResponse,
-    status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_role(Role.ADMIN))],
-)
+@router.post("/",response_model=UserResponse,status_code=status.HTTP_201_CREATED,dependencies=[Depends(require_role(Role.ADMIN))],)
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
     existing_user = db.query(User).filter(User.email == user.email).first()
 
@@ -51,11 +46,7 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
 
     return user
 
-@router.put(
-    "/{user_id}",
-    response_model=UserResponse,
-    dependencies=[Depends(require_role(Role.ADMIN))],
-)
+@router.put("/{user_id}",response_model=UserResponse,dependencies=[Depends(require_role(Role.ADMIN))],)
 def update_user(user_id: int, updated_user: UserUpdate, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.id == user_id).first()
 

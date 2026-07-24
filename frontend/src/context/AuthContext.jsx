@@ -19,7 +19,7 @@ export function AuthProvider({ children }) {
             try {
                 const currentUser = await getCurrentUser();
                 setUser(currentUser);
-            } catch (error) {
+            } catch {
                 localStorage.removeItem('token');
                 setUser(null);
             } finally {
@@ -34,12 +34,15 @@ export function AuthProvider({ children }) {
         localStorage.setItem('token', tokenData.access_token);
         const currentUser = await getCurrentUser();
         setUser(currentUser);
-
         return currentUser;
     }
 
-    async function registerUser(email, password) {
-        return register(email, password);
+    async function registerUser({ name, email, password }) {
+        const tokenData = await register({ name, email, password });
+        localStorage.setItem('token', tokenData.access_token);
+        const currentUser = await getCurrentUser();
+        setUser(currentUser);
+        return currentUser;
     }
 
     function logoutUser() {
@@ -47,9 +50,21 @@ export function AuthProvider({ children }) {
         setUser(null);
     }
 
-    const value = useMemo(() => ({user, isLoading, loginUser, registerUser, logoutUser, isAuthenticated: Boolean(user)}), [user, isLoading]);
+    const value = useMemo(
+        () => ({
+            user,
+            isLoading,
+            loginUser,
+            registerUser,
+            logoutUser,
+            isAuthenticated: Boolean(user),
+        }),
+        [user, isLoading]
+    );
 
-    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+    return (
+        <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+    );
 }
 
 export function useAuth() {

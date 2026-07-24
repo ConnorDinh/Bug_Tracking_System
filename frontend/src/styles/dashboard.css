@@ -1,0 +1,135 @@
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  padding: 18px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.stat-card span {
+  display: block;
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.stat-card strong {
+  font-size: 1.75rem;
+  color: #111827;
+}
+
+.panel {
+  margin-bottom: 28px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.detail-item span {
+  display: block;
+  color: #6b7280;
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+
+.detail-item strong {
+  color: #111827;
+  text-transform: capitalize;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.badge-open,
+.badge-assigned,
+.badge-reopened {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.badge-in_progress,
+.badge-testing {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.badge-resolved,
+.badge-closed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-critical,
+.badge-High,
+.badge-urgent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.badge-high,
+.badge-Medium {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.badge-medium,
+.badge-Low {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.badge-low {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.badge-Achieved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-Not.Achieved,
+.bug-zero-miss {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.comment-list,
+.activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comment-list li,
+.activity-list li {
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+}
