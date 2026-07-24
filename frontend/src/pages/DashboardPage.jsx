@@ -21,6 +21,14 @@ function resolutionRate(psp) {
     return Math.round((psp.bugs_resolved / psp.bugs_assigned) * 100);
 }
 
+async function loadSafely(loader, fallback) {
+    try {
+        return await loader();
+    } catch {
+        return fallback;
+    }
+}
+
 function DashboardPage() {
     const { user } = useAuth();
     const [summary, setSummary] = useState(null);
@@ -40,17 +48,17 @@ function DashboardPage() {
                 const [summaryData, bugZeroData, riskData, developers] =
                     await Promise.all([
                         getDashboardSummary(),
-                        getBugZeroStatus(),
-                        getModuleRisk(),
-                        getDevelopers(),
+                        loadSafely(getBugZeroStatus, null),
+                        loadSafely(getModuleRisk, []),
+                        loadSafely(getDevelopers, []),
                     ]);
 
                 setSummary(summaryData);
                 setBugZero(bugZeroData);
-                setModuleRisk(riskData.slice(0, 5));
+                setModuleRisk(Array.isArray(riskData) ? riskData.slice(0, 5) : []);
 
                 const pspResults = await Promise.all(
-                    developers.map(async (developer) => {
+                    (developers || []).map(async (developer) => {
                         try {
                             const metrics = await getPspMetrics(developer.id);
                             return {
@@ -80,11 +88,12 @@ function DashboardPage() {
                     if (mine) {
                         setPersonalPsp(mine);
                     } else {
-                        try {
-                            setPersonalPsp(await getPspMetrics(user.id));
-                        } catch {
-                            setPersonalPsp(null);
-                        }
+                        setPersonalPsp(
+                            await loadSafely(
+                                () => getPspMetrics(user.id),
+                                null
+                            )
+                        );
                     }
                 }
             } catch (requestError) {
@@ -144,22 +153,28 @@ function DashboardPage() {
 
             <div className="panel">
                 <h2>Bug Zero</h2>
-                <p>
-                    Status:{' '}
-                    <span
-                        className={`badge ${
-                            bugZero?.achieved
-                                ? 'badge-Achieved'
-                                : 'bug-zero-miss'
-                        }`}
-                    >
-                        {bugZero?.status || 'Unknown'}
-                    </span>
-                </p>
-                <p className="muted" style={{ marginTop: '8px' }}>
-                    Open bugs: {bugZero?.open_bugs ?? 0} · Critical open:{' '}
-                    {bugZero?.critical_open_bugs ?? 0}
-                </p>
+                {bugZero ? (
+                    <>
+                        <p>
+                            Status:{' '}
+                            <span
+                                className={`badge ${
+                                    bugZero.achieved
+                                        ? 'badge-Achieved'
+                                        : 'bug-zero-miss'
+                                }`}
+                            >
+                                {bugZero.status || 'Unknown'}
+                            </span>
+                        </p>
+                        <p className="muted" style={{ marginTop: '8px' }}>
+                            Open bugs: {bugZero.open_bugs ?? 0} · Critical open:{' '}
+                            {bugZero.critical_open_bugs ?? 0}
+                        </p>
+                    </>
+                ) : (
+                    <EmptyState message="Bug Zero status is unavailable." />
+                )}
             </div>
 
             <div className="panel">

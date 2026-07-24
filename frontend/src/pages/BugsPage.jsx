@@ -60,13 +60,14 @@ function BugsPage() {
             ) : (
                 <table>
                     <thead>
-                        <tr>
+                            <tr>
                             <th>ID</th>
                             <th>Title</th>
                             <th>Status</th>
                             <th>Severity</th>
                             <th>Priority</th>
                             <th>Module</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -86,6 +87,14 @@ function BugsPage() {
                                 </td>
                                 <td>{bug.priority}</td>
                                 <td>{bug.module?.name || bug.module_id}</td>
+                                <td>
+                                    <div className="page-actions">
+                                        <Link to={`/bugs/${bug.id}`}>View</Link>
+                                        <Link to={`/bugs/${bug.id}/edit`}>
+                                            Edit
+                                        </Link>
+                                    </div>
+                                </td>
                             </tr>
                         ))}
                     </tbody>

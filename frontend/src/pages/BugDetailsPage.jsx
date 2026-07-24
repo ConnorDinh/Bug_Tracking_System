@@ -17,7 +17,7 @@ import {
 } from '../services/bugService';
 import { createComment, getCommentsByBugId } from '../services/commentService';
 import { getModules } from '../services/moduleService';
-import { getDevelopers, getUsers } from '../services/userService';
+import { getUsers } from '../services/userService';
 import { getApiErrorMessage } from '../utils/errorMessage';
 
 const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
@@ -95,32 +95,39 @@ function BugDetailsPage() {
         setError(null);
 
         try {
-            const [
-                bugData,
-                commentsData,
-                activityData,
-                modulesData,
-                usersData,
-                developersData,
-            ] = await Promise.all([
-                getBug(id),
-                getCommentsByBugId(id),
-                getBugActivityLogs(id),
-                getModules(),
-                getUsers(),
-                getDevelopers(),
-            ]);
-
+            const bugData = await getBug(id);
             setBug(bugData);
-            setComments(commentsData);
-            setActivity(activityData);
-            setModules(modulesData);
-            setUsers(usersData);
-            setDevelopers(developersData);
             setPriority(bugData.priority || 'medium');
             setAssigneeId(
                 bugData.assigned_to ? String(bugData.assigned_to) : ''
             );
+
+            const [commentsResult, activityResult, modulesResult, usersResult] =
+                await Promise.allSettled([
+                    getCommentsByBugId(id),
+                    getBugActivityLogs(id),
+                    getModules(),
+                    getUsers(),
+                ]);
+
+            if (commentsResult.status === 'fulfilled') {
+                setComments(commentsResult.value);
+            }
+            if (activityResult.status === 'fulfilled') {
+                setActivity(activityResult.value);
+            }
+            if (modulesResult.status === 'fulfilled') {
+                setModules(modulesResult.value);
+            }
+            if (usersResult.status === 'fulfilled') {
+                const usersData = usersResult.value;
+                setUsers(usersData);
+                setDevelopers(
+                    usersData.filter((entry) => entry.role === 'developer')
+                );
+            } else {
+                setDevelopers([]);
+            }
         } catch (requestError) {
             setError(
                 getApiErrorMessage(

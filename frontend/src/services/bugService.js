@@ -1,7 +1,7 @@
 import api from '../api/api';
 
 export async function getBugs(filters = {}) {
-    const response = await api.get('/bugs', { params: filters });
+    const response = await api.get('/bugs/', { params: filters });
     return response.data;
 }
 
@@ -11,7 +11,7 @@ export async function getBug(id) {
 }
 
 export async function createBug(bugData) {
-    const response = await api.post('/bugs', bugData);
+    const response = await api.post('/bugs/', bugData);
     return response.data;
 }
 

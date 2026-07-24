@@ -1,7 +1,7 @@
 import api from '../api/api';
 
 export async function getProjects() {
-    const response = await api.get('/projects');
+    const response = await api.get('/projects/');
     return response.data;
 }
 
