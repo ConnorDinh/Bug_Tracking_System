@@ -1,6 +1,14 @@
 """Shared pytest fixtures: isolated in-memory SQLite DB, test client, and one
 authenticated user per role."""
 
+import sys
+from pathlib import Path
+
+# Allow `pytest` from backend/ or backend/app/ — package root is backend/
+_BACKEND_ROOT = Path(__file__).resolve().parents[2]
+if str(_BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_ROOT))
+
 import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
